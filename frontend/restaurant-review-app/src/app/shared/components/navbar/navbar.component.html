@@ -1,0 +1,25 @@
+<p-menubar *ngIf="auth.isAuthenticated" [model]="menuItems" styleClass="surface-card shadow-1">
+  <ng-template pTemplate="start">
+    <span class="text-xl font-bold text-primary ml-2 mr-4">
+      <i class="pi pi-star-fill mr-2"></i>FoodReview
+    </span>
+  </ng-template>
+
+  <ng-template pTemplate="end">
+    <div class="flex align-items-center gap-2 mr-2">
+      <p-avatar
+        [label]="userInitials"
+        styleClass="cursor-pointer"
+        shape="circle"
+        size="normal"
+        [style]="{ 'background-color': '#6366f1', 'color': '#fff' }"
+        (click)="userMenu.toggle($event)">
+      </p-avatar>
+      <span class="text-sm font-medium hidden md:inline">
+        {{ currentUser?.firstName }} {{ currentUser?.lastName }}
+        <p-tag [value]="currentUser?.role || ''" severity="info" styleClass="ml-1 text-xs"></p-tag>
+      </span>
+    </div>
+    <p-menu #userMenu [model]="userMenuItems" [popup]="true"></p-menu>
+  </ng-template>
+</p-menubar>

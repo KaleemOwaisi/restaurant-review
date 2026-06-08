@@ -1,0 +1,10 @@
+:host {
+  display: block;
+}
+
+::ng-deep .p-menubar {
+  border-radius: 0;
+  border-left: none;
+  border-right: none;
+  border-top: none;
+}

@@ -1,0 +1,108 @@
+<div class="page-container">
+  <p-confirmDialog></p-confirmDialog>
+
+  <!-- Header -->
+  <div class="flex align-items-center justify-content-between mb-4 flex-wrap gap-3">
+    <div>
+      <h1 class="text-3xl font-bold m-0">My Restaurants</h1>
+      <p class="text-color-secondary mt-1 mb-0" *ngIf="!loading">
+        {{ restaurants.length }} restaurant{{ restaurants.length !== 1 ? 's' : '' }}
+      </p>
+    </div>
+    <p-button
+      label="Add Restaurant"
+      icon="pi pi-plus"
+      routerLink="/restaurants/new">
+    </p-button>
+  </div>
+
+  <!-- Skeleton -->
+  <div *ngIf="loading" class="grid">
+    <div class="col-12" *ngFor="let i of [1,2,3]">
+      <p-card>
+        <div class="flex gap-4">
+          <p-skeleton width="120px" height="90px"></p-skeleton>
+          <div class="flex-1">
+            <p-skeleton width="40%" height="24px" styleClass="mb-2"></p-skeleton>
+            <p-skeleton width="25%" styleClass="mb-2"></p-skeleton>
+            <p-skeleton width="60%"></p-skeleton>
+          </div>
+        </div>
+      </p-card>
+    </div>
+  </div>
+
+  <!-- Empty state -->
+  <div *ngIf="!loading && restaurants.length === 0" class="empty-state">
+    <i class="pi pi-home"></i>
+    <h3>No restaurants yet</h3>
+    <p>Get started by adding your first restaurant.</p>
+    <p-button label="Add Restaurant" icon="pi pi-plus" routerLink="/restaurants/new"></p-button>
+  </div>
+
+  <!-- Restaurant list -->
+  <div *ngIf="!loading && restaurants.length > 0" class="flex flex-column gap-3">
+    <p-card *ngFor="let r of restaurants" styleClass="shadow-1 hover:shadow-3 transition-all transition-duration-200">
+      <div class="flex gap-4 flex-wrap">
+        <!-- Thumbnail -->
+        <div class="flex-shrink-0">
+          <img
+            [src]="getImageUrl(r.previewImageUrl)"
+            [alt]="r.title"
+            style="width: 140px; height: 100px; object-fit: cover; border-radius: 6px"
+            (error)="$any($event.target).src='https://placehold.co/140x100/e2e8f0/64748b?text=No+Image'">
+        </div>
+
+        <!-- Info -->
+        <div class="flex-1 min-w-0">
+          <h3 class="text-xl font-bold m-0 mb-1">{{ r.title }}</h3>
+
+          <div class="flex align-items-center gap-2 mb-2">
+            <div class="flex">
+              <i *ngFor="let s of getStars(r.averageRating); let i = index"
+                 class="pi"
+                 [class.pi-star-fill]="i < r.averageRating"
+                 [class.pi-star]="i >= r.averageRating"
+                 style="color: #f59e0b; font-size: 0.85rem">
+              </i>
+            </div>
+            <span class="font-bold text-sm">{{ r.averageRating > 0 ? r.averageRating.toFixed(1) : '—' }}</span>
+            <span class="text-color-secondary text-sm">({{ r.reviewCount }} review{{ r.reviewCount !== 1 ? 's' : '' }})</span>
+          </div>
+
+          <div class="flex align-items-center gap-1 text-color-secondary mb-2">
+            <i class="pi pi-map-marker text-sm"></i>
+            <span class="text-sm">{{ r.location }}</span>
+          </div>
+
+          <div class="flex flex-wrap gap-1">
+            <p-tag *ngFor="let c of r.cuisines.slice(0, 4)" [value]="c.name" severity="info" styleClass="text-xs"></p-tag>
+          </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="flex flex-column gap-2 justify-content-center">
+          <p-button
+            icon="pi pi-eye"
+            label="View"
+            styleClass="p-button-outlined p-button-sm"
+            [routerLink]="['/restaurants', r.id]">
+          </p-button>
+          <p-button
+            icon="pi pi-pencil"
+            label="Edit"
+            styleClass="p-button-outlined p-button-warning p-button-sm"
+            [routerLink]="['/restaurants', r.id, 'edit']">
+          </p-button>
+          <p-button
+            icon="pi pi-trash"
+            label="Delete"
+            styleClass="p-button-outlined p-button-danger p-button-sm"
+            [loading]="deleting === r.id"
+            (click)="confirmDelete(r)">
+          </p-button>
+        </div>
+      </div>
+    </p-card>
+  </div>
+</div>

@@ -1,0 +1,115 @@
+<div class="page-container" style="max-width: 760px; margin: 0 auto">
+  <p-button
+    icon="pi pi-arrow-left"
+    label="Back"
+    styleClass="p-button-text mb-4"
+    routerLink="/restaurants">
+  </p-button>
+
+  <p-card [header]="isEditMode ? 'Edit Restaurant' : 'Add New Restaurant'" styleClass="shadow-2">
+    <div *ngIf="loading" class="flex justify-content-center py-6">
+      <p-progressSpinner></p-progressSpinner>
+    </div>
+
+    <form *ngIf="!loading" [formGroup]="form" (ngSubmit)="onSubmit()">
+
+      <!-- Title -->
+      <div class="field mb-4">
+        <label class="block font-medium mb-2" for="title">Restaurant Name *</label>
+        <input
+          id="title"
+          pInputText
+          formControlName="title"
+          class="w-full"
+          placeholder="e.g. The Golden Fork"
+          [class.ng-invalid]="titleControl.invalid && titleControl.touched">
+        <small class="p-error" *ngIf="titleControl.touched && titleControl.errors?.['required']">Name is required.</small>
+        <small class="p-error" *ngIf="titleControl.touched && titleControl.errors?.['minlength']">At least 2 characters.</small>
+      </div>
+
+      <!-- Preview Image URL -->
+      <div class="field mb-4">
+        <label class="block font-medium mb-2" for="imageUrl">Preview Image URL</label>
+        <input
+          id="imageUrl"
+          pInputText
+          formControlName="previewImageUrl"
+          class="w-full"
+          placeholder="https://example.com/restaurant-image.jpg">
+        <small class="text-color-secondary">Paste a direct image URL. Leave blank for a placeholder.</small>
+
+        <!-- Image preview -->
+        <div *ngIf="form.get('previewImageUrl')?.value" class="mt-3">
+          <img
+            [src]="form.get('previewImageUrl')?.value"
+            alt="Preview"
+            style="max-height: 200px; max-width: 100%; border-radius: 6px; object-fit: cover"
+            (error)="$any($event.target).style.display='none'">
+        </div>
+      </div>
+
+      <!-- Location -->
+      <div class="field mb-4">
+        <label class="block font-medium mb-2" for="location">Location *</label>
+        <input
+          id="location"
+          pInputText
+          formControlName="location"
+          class="w-full"
+          placeholder="e.g. 123 Main St, New York, NY"
+          [class.ng-invalid]="locationControl.invalid && locationControl.touched">
+        <small class="p-error" *ngIf="locationControl.touched && locationControl.errors?.['required']">Location is required.</small>
+      </div>
+
+      <!-- Description -->
+      <div class="field mb-4">
+        <label class="block font-medium mb-2" for="description">Description *</label>
+        <textarea
+          id="description"
+          pInputTextarea
+          formControlName="description"
+          rows="5"
+          class="w-full"
+          placeholder="Describe your restaurant, its atmosphere, signature dishes..."
+          [class.ng-invalid]="descriptionControl.invalid && descriptionControl.touched"
+          [autoResize]="true">
+        </textarea>
+        <small class="p-error" *ngIf="descriptionControl.touched && descriptionControl.errors?.['required']">Description is required.</small>
+        <small class="p-error" *ngIf="descriptionControl.touched && descriptionControl.errors?.['minlength']">At least 10 characters.</small>
+        <small class="text-color-secondary" *ngIf="!descriptionControl.errors">
+          {{ form.get('description')?.value?.length || 0 }}/2000
+        </small>
+      </div>
+
+      <!-- Cuisines -->
+      <div class="field mb-4">
+        <label class="block font-medium mb-2">Cuisines</label>
+        <p-multiSelect
+          formControlName="cuisineIds"
+          [options]="cuisines"
+          optionLabel="name"
+          optionValue="id"
+          placeholder="Select cuisines..."
+          styleClass="w-full"
+          display="chip">
+        </p-multiSelect>
+      </div>
+
+      <!-- Actions -->
+      <div class="flex gap-2 justify-content-end">
+        <p-button
+          type="button"
+          label="Cancel"
+          styleClass="p-button-outlined"
+          routerLink="/restaurants">
+        </p-button>
+        <p-button
+          type="submit"
+          [label]="isEditMode ? 'Save Changes' : 'Create Restaurant'"
+          [icon]="isEditMode ? 'pi pi-save' : 'pi pi-plus'"
+          [loading]="submitting">
+        </p-button>
+      </div>
+    </form>
+  </p-card>
+</div>

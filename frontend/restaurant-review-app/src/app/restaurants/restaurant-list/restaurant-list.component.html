@@ -1,0 +1,129 @@
+<div class="page-container">
+  <!-- Header -->
+  <div class="flex align-items-center justify-content-between mb-4 flex-wrap gap-3">
+    <div>
+      <h1 class="text-3xl font-bold m-0">Restaurants</h1>
+      <p class="text-color-secondary mt-1 mb-0" *ngIf="!initialLoading">
+        {{ totalCount }} restaurant{{ totalCount !== 1 ? 's' : '' }} found
+      </p>
+    </div>
+
+    <!-- Cuisine Filter -->
+    <div class="flex align-items-center gap-2">
+      <p-dropdown
+        [options]="cuisines"
+        [(ngModel)]="selectedCuisineId"
+        optionLabel="name"
+        optionValue="id"
+        placeholder="Filter by cuisine"
+        [showClear]="true"
+        (onChange)="onCuisineChange()"
+        (onClear)="clearFilter()"
+        styleClass="w-15rem">
+      </p-dropdown>
+    </div>
+  </div>
+
+  <!-- Skeleton loading (initial) -->
+  <div *ngIf="initialLoading" class="grid">
+    <div class="col-12 md:col-6 lg:col-4" *ngFor="let i of [1,2,3,4,5,6,7,8,9,10]">
+      <p-card>
+        <p-skeleton height="200px" styleClass="mb-3"></p-skeleton>
+        <p-skeleton width="70%" styleClass="mb-2"></p-skeleton>
+        <p-skeleton width="40%" styleClass="mb-2"></p-skeleton>
+        <p-skeleton width="90%"></p-skeleton>
+      </p-card>
+    </div>
+  </div>
+
+  <!-- Restaurant Grid -->
+  <ng-container *ngIf="!initialLoading">
+
+    <!-- Empty state -->
+    <div *ngIf="restaurants.length === 0 && !loading" class="empty-state">
+      <i class="pi pi-search"></i>
+      <h3>No restaurants found</h3>
+      <p>Try a different cuisine filter.</p>
+    </div>
+
+    <div class="grid" *ngIf="restaurants.length > 0">
+      <div class="col-12 md:col-6 lg:col-4" *ngFor="let r of restaurants">
+        <p-card
+          styleClass="h-full cursor-pointer hover-card shadow-1 hover:shadow-4 transition-all transition-duration-200"
+          [routerLink]="['/restaurants', r.id]">
+
+          <ng-template pTemplate="header">
+            <img
+              [src]="getImageUrl(r.previewImageUrl)"
+              [alt]="r.title"
+              class="restaurant-card-img"
+              (error)="$any($event.target).src='https://placehold.co/600x400/e2e8f0/64748b?text=No+Image'">
+          </ng-template>
+
+          <div class="flex flex-column gap-2">
+            <h3 class="text-xl font-bold m-0 line-clamp-1">{{ r.title }}</h3>
+
+            <!-- Rating -->
+            <div class="flex align-items-center gap-2">
+              <div class="flex">
+                <i *ngFor="let s of getStars(r.averageRating); let i = index"
+                   class="pi"
+                   [class.pi-star-fill]="i < r.averageRating"
+                   [class.pi-star]="i >= r.averageRating"
+                   style="color: #f59e0b; font-size: 0.9rem">
+                </i>
+              </div>
+              <span class="font-bold text-primary">
+                {{ r.averageRating > 0 ? r.averageRating.toFixed(1) : 'No ratings' }}
+              </span>
+              <span class="text-color-secondary text-sm">
+                ({{ r.reviewCount }} review{{ r.reviewCount !== 1 ? 's' : '' }})
+              </span>
+            </div>
+
+            <!-- Location -->
+            <div class="flex align-items-center gap-1 text-color-secondary">
+              <i class="pi pi-map-marker text-sm"></i>
+              <span class="text-sm line-clamp-1">{{ r.location }}</span>
+            </div>
+
+            <!-- Description -->
+            <p class="text-color-secondary text-sm line-clamp-2 m-0">{{ r.description }}</p>
+
+            <!-- Cuisines -->
+            <div class="flex flex-wrap gap-1 mt-1">
+              <p-tag
+                *ngFor="let c of r.cuisines.slice(0, 3)"
+                [value]="c.name"
+                severity="info"
+                styleClass="text-xs">
+              </p-tag>
+              <p-tag
+                *ngIf="r.cuisines.length > 3"
+                [value]="'+' + (r.cuisines.length - 3)"
+                severity="secondary"
+                styleClass="text-xs">
+              </p-tag>
+            </div>
+          </div>
+        </p-card>
+      </div>
+    </div>
+
+    <!-- Loading more spinner -->
+    <div *ngIf="loading" class="flex justify-content-center py-4">
+      <p-progressSpinner strokeWidth="4" styleClass="w-3rem h-3rem"></p-progressSpinner>
+    </div>
+
+    <!-- End of results -->
+    <div *ngIf="!hasMore && restaurants.length > 0 && !loading" class="flex justify-content-center py-4">
+      <span class="text-color-secondary text-sm">
+        You've seen all {{ totalCount }} restaurant{{ totalCount !== 1 ? 's' : '' }}
+      </span>
+    </div>
+
+  </ng-container>
+
+  <!-- Scroll sentinel — always in DOM so IntersectionObserver can attach -->
+  <div #scrollAnchor style="height: 1px;"></div>
+</div>

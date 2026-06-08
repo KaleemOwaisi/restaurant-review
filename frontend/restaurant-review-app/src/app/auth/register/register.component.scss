@@ -1,0 +1,26 @@
+:host {
+  display: block;
+  width: 100%;
+}
+
+.role-card {
+  border-color: #dee2e6;
+  color: #6c757d;
+
+  &:hover {
+    border-color: #6366f1;
+    background-color: #f5f5ff;
+    color: #6366f1;
+  }
+
+  &--selected {
+    border-color: #6366f1 !important;
+    background-color: #eeeffd !important;
+    color: #6366f1 !important;
+
+    .text-color-secondary {
+      color: #6366f1 !important;
+      opacity: 0.8;
+    }
+  }
+}
