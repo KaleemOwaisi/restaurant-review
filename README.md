@@ -54,6 +54,3 @@
 
 ## Seed Data
 On first startup the database is seeded with common cuisine types (Italian, Chinese, Japanese, etc.).
-
-## Loom Video Link
-https://www.loom.com/share/22b9775690bc4a5fa476fe26aaf8c5e7
